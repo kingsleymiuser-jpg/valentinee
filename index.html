@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Proposal</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: linear-gradient(270deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1);
+  background-size: 800% 800%;
+  animation: gradientMove 15s ease infinite;
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.card {
+  width: min(90%, 360px);
+  padding: 28px 20px 32px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ffffffcc, #ffe6e6cc);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+  text-align: center;
+  position: relative;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+h1 {
+  font-size: 20px;
+  line-height: 1.4;
+  color: #ff4d6d;
+  margin-bottom: 16px;
+}
+
+p {
+  font-size: 15px;
+  color: #444;
+  line-height: 1.5;
+}
+
+.arrow-btn {
+  margin-top: 24px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3);
+  color: white;
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(255,120,160,0.5);
+  animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+button {
+  padding: 14px 18px;
+  font-size: 16px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#yesBtn {
+  background: linear-gradient(135deg, #43e97b, #38f9d7);
+  color: #0b3d2e;
+  font-weight: bold;
+}
+
+#noBtn {
+  background: linear-gradient(135deg, #ff6a6a, #ff99ac);
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  position: relative;
+  display: none;
+}
+
+.result {
+  display: none;
+}
+
+.result h2 {
+  color: #ff4d6d;
+  margin-top: 12px;
+}
+
+.result img {
+  max-width: 100%;
+  border-radius: 14px;
+  margin-top: 16px;
+}
+
+.verse {
+  margin-top: 14px;
+  font-size: 16px;
+  color: #ff4d6d;
+  font-weight: bold;
+}
+
+.heart {
+  position: fixed;
+  bottom: -20px;
+  animation: floatUp linear forwards;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-110vh); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <!-- WELCOME SCREEN -->
+  <div class="screen active" id="welcomeScreen">
+    <h1>Hey Evangee Maa ❤️</h1>
+    <p>
+      I know you will be tired,<br>
+      but remember<br>
+      <strong>Kingsley loves you 💖</strong>
+    </p>
+    <p style="margin-top:14px;">Click the arrow below to proceed</p>
+    <button class="arrow-btn" id="nextBtn">↓</button>
+  </div>
+
+  <!-- QUESTION SCREEN -->
+  <div class="screen" id="questionScreen">
+    <h1 id="question">Will you be my Valentine, Evangelin? ❤️ Please Take your time and then Answer </h1>
+
+    <div class="buttons">
+      <button id="yesBtn">Yes 💖</button>
+      <button id="noBtn">No. Please leave me 😭</button>
+    </div>
+
+    <div class="result" id="result">
+      <h2>King's Lin . My Valentine ❤️</h2>
+      <img src="./Image (9).jpg" alt="Us Together">
+      <div class="verse">We will be together forever my Evangee ❤️</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const nextBtn = document.getElementById("nextBtn");
+const welcomeScreen = document.getElementById("welcomeScreen");
+const questionScreen = document.getElementById("questionScreen");
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const question = document.getElementById("question");
+const result = document.getElementById("result");
+
+let escaped = false;
+
+// Go to question screen
+nextBtn.addEventListener("click", () => {
+  welcomeScreen.classList.remove("active");
+  questionScreen.classList.add("active");
+  noBtn.style.display = "inline-block";
+});
+
+// Move No randomly inside visible screen
+function moveNoButton() {
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.visualViewport
+    ? window.visualViewport.height
+    : window.innerHeight;
+
+  const maxX = viewportWidth - noBtn.offsetWidth - 5;
+  const maxY = viewportHeight - noBtn.offsetHeight - 5;
+
+  const x = Math.max(5, Math.random() * maxX);
+  const y = Math.max(5, Math.random() * maxY);
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+}
+
+// Escape logic
+function escapeNoButton() {
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.visualViewport
+    ? window.visualViewport.height
+    : window.innerHeight;
+
+  if (!escaped) {
+    const rect = noBtn.getBoundingClientRect();
+    noBtn.style.position = "fixed";
+
+    // Clamp inside viewport
+    let left = rect.left;
+    let top = rect.top;
+    if (left + noBtn.offsetWidth > viewportWidth) left = viewportWidth - noBtn.offsetWidth - 5;
+    if (top + noBtn.offsetHeight > viewportHeight) top = viewportHeight - noBtn.offsetHeight - 5;
+
+    noBtn.style.left = left + "px";
+    noBtn.style.top = top + "px";
+    noBtn.style.zIndex = "1000";
+    escaped = true;
+  }
+
+  moveNoButton();
+}
+
+// Desktop hover
+noBtn.addEventListener("mouseover", escapeNoButton);
+
+// Mobile touch
+noBtn.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  escapeNoButton();
+});
+
+// Disable click
+noBtn.addEventListener("click", (e) => e.preventDefault());
+
+// YES CLICK
+yesBtn.addEventListener("click", () => {
+  question.style.display = "none";
+  noBtn.style.display = "none";
+  result.style.display = "block";
+
+  for (let i = 0; i < 40; i++) {
+    setTimeout(createHeart, i * 100);
+  }
+});
+
+// Floating hearts  
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "❤️";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.fontSize = Math.random() * 12 + 12 + "px";
+  heart.style.animationDuration = Math.random() * 3 + 4 + "s";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 7000);
+}
+
+setInterval(createHeart, 600);
+</script>
+
+</body>
+</html>
